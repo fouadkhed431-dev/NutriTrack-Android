@@ -57,13 +57,13 @@ function makeDish(){
  if(!dishComponents.length)return toast("Add at least one ingredient");
  if(state.customFoods.some(x=>x.source==="recipe"&&x.name.toLowerCase()===name.toLowerCase()))return toast("A saved dish with this name already exists");
  const t=dishTotals(),dish={id:"recipe_"+Date.now(),name,ar:"",source:"recipe",recipeItems:dishComponents.map(x=>({...x})),recipeWeight:rnd(t.grams),kcal:rnd(t.kcal*100/t.grams),protein:rnd(t.protein*100/t.grams),fat:rnd(t.fat*100/t.grams),carbs:rnd(t.carbs*100/t.grams),sugar:rnd(t.sugar*100/t.grams)};
- state.customFoods.push(dish);save();renderSettings();return dish;
+ state.customFoods.push(dish);if(!save())return null;renderSettings();return dish;
 }
 el("dishSave").onclick=()=>{const f=makeDish();if(f)toast("Dish saved and searchable in Add food")};
 el("dishSaveAndAdd").onclick=()=>{
  const f=makeDish();if(!f)return;
  const t=dishTotals();state.entries.push({id:"e_"+Date.now(),date:dateISO(),meal:el("dishMeal").value,name:f.name,ar:"",grams:t.grams,kcal:rnd(t.kcal),protein:rnd(t.protein),fat:rnd(t.fat),carbs:rnd(t.carbs),sugar:rnd(t.sugar),recipeItems:f.recipeItems.map(x=>({...x}))});
- save();dishComponents=[];el("dishName").value="";renderDishBuilder();toast("Dish saved and added to diary");go("home");
+ if(!save())return;dishComponents=[];el("dishName").value="";renderDishBuilder();toast("Dish saved and added to diary");go("home");
 };
 renderDishBuilder();
 '''
